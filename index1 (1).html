@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Worth it? – parduotuvių nuorodų tikrintuvas</title>
+<style>
+:root{--bg:#00062D;--card:#0a1240;--text:#e8ecfa;--muted:#9ba6d4;--line:#1f2a66;--accent:#FFD756;--accent-ink:#00062D;
+--good:#5fd39a;--good-bg:#0b2f3c;--warn:#f0bf5a;--warn-bg:#2e2a1c;--bad:#ff8a80;--bad-bg:#3a1830;--info:#8db9e8;--info-bg:#10215a;--seg:#141d52;color-scheme:dark;background:#00062D;
+box-sizing:border-box;padding-top: 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0px 16px 56px}
+h1{font-size:2.7rem;line-height:1.1;margin:0 0 10px;letter-spacing:.01em;font-weight:800;color:#FFFFFF;text-shadow:0 0 6px rgba(255,255,255,.5),0 0 18px rgba(255,255,255,.35),0 0 42px rgba(255,255,255,.2)}
+.hero{display:block;width:min(90vw, 3000px);height:auto;position: relative;left: 50%; transform: translateX(-50%);-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,#000,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,#000,#000 88%,transparent);mask-composite:intersect}
+h1{text-align:center}
+.lead{color:var(--muted);margin:0 auto 22px;max-width:60ch;text-align:center}
+.box{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 260px;min-width:0;padding:13px 14px;font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+input[type=text]:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.go{padding:13px 22px;font:inherit;font-weight:600;color:var(--accent-ink);background:var(--accent);border:0;border-radius:10px;cursor:pointer}
+.try{margin:10px 0 0;color:var(--muted);font-size:.9rem}
+.try button{font:inherit;font-size:.88rem;color:var(--accent);background:none;border:0;padding:2px 4px;cursor:pointer;text-decoration:underline}
+#out{margin-top:26px}
+.err{padding:14px 16px;border-radius:10px;background:var(--bad-bg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.anat{display:flex;flex-wrap:wrap;align-items:stretch;font:.98rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 4px;overflow-wrap:anywhere}
+.anat span{padding:7px 9px;background:var(--seg);border-bottom:3px solid var(--line)}
+.anat span:first-child{border-radius:8px 0 0 8px}.anat span:last-child{border-radius:0 8px 8px 0}
+.anat .p{color:var(--muted)}.anat .s{border-color:var(--warn)}.anat .n{border-color:var(--accent);font-weight:700}.anat .t{border-color:var(--info)}.anat .x{color:var(--muted)}
+.legend{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+.verdict{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.verdict h2{margin:0;font-size:1.35rem}
+.score{color:var(--muted);font-size:.95rem}
+.meter{height:10px;border-radius:99px;background:var(--seg);margin:12px 0 10px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--lvl)}
+.lv-good{--lvl:var(--good)}.lv-warn{--lvl:var(--warn)}.lv-bad{--lvl:var(--bad)}
+.lv-good h2{color:var(--good)}.lv-warn h2{color:var(--warn)}.lv-bad h2{color:var(--bad)}
+.sum{margin:0;color:var(--muted)}
+h3{font-size:1.05rem;margin:0 0 10px}
+ul.f{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.f li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 12px;border-radius:10px}
+ul.f b{display:block}ul.f small{display:block;color:var(--muted);font-size:.9rem}
+.k-bad{background:var(--bad-bg)}.k-warn{background:var(--warn-bg)}.k-ok{background:var(--good-bg)}.k-info{background:var(--info-bg)}
+.k-bad .ic{color:var(--bad)}.k-warn .ic{color:var(--warn)}.k-ok .ic{color:var(--good)}.k-info .ic{color:var(--info)}
+.ic{font-weight:700;width:1.2em;text-align:center}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.links a{display:block;padding:11px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none}
+.links a:hover{border-color:var(--accent)}
+.links b{display:block;color:var(--accent)}.links small{color:var(--muted)}
+ol.tips{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.note{font-size:.88rem;color:var(--muted);margin-top:20px}
+.k-unk{background:var(--seg)}.k-unk .ic{color:var(--muted)}
+.lv-pend{--lvl:var(--muted)}.lv-pend h2{color:var(--muted)}
+.man{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.fld{display:block;font-size:.88rem;color:var(--muted)}
+.fld input[type=text],.fld select{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;color:var(--text);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+.fld select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="hero" src="Untitled187.png">
+  <h1>Worth it?</h1>
+  <p class="lead">Ar verta pirkti iš šios parduotuvės? Įklijuokite jos adresą – patikrinsime nuorodą, domeno amžių, nuolaidas, atgalinio skaičiavimo laikrodžius ir atsiliepimus. Ko nepavyks sužinoti, pažymėsime kaip „Nežinoma“, o nepriklausomus šaltinius parodysime žemiau.</p>
+  <div class="box">
+    <input id="u" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://pavyzdys.lt/produktas/123" aria-label="Parduotuvės nuoroda">
+    <button class="go" id="go" type="button">Tikrinti</button>
+  </div>
+  <p class="try">Pabandykite pavyzdį:
+    <button type="button" data-ex="https://nike-outlet-sale.top/shoes">sukčių stiliaus nuoroda</button>
+    <button type="button" data-ex="amaz0n-deals.shop">žinomo ženklo imitacija</button>
+    <button type="button" data-ex="https://www.ikea.com/">oficiali svetainė</button>
+  </p>
+  <div id="out" aria-live="polite"></div>
+  <p class="note">Įrankis tikrina nuorodos tekstą ir teiraujasi viešo domenų registro (RDAP), kada domenas užregistruotas (tam registrui siunčiamas tik domeno pavadinimas). Parduotuvės puslapius (iki 14: pradinį, pagrindinį, nuolaidų, prekių, kontaktų ir kt.) jis gauna per pagalbinį serverį (jam perduodami tikrinami adresai), o atsiliepimų ieškoma Trustpilot (pagalbiniam serveriui perduodamas tik domeno pavadinimas) ir pačių puslapių struktūriniuose duomenyse. Jei puslapių atidaryti arba atsiliepimų perskaityti nepavyksta, kategorija pažymima „Nežinoma“, nebent įrašysite patys. Švarus rezultatas negarantuoja saugumo. Visada patikrinkite parduotuvę rezultatuose nurodytuose šaltiniuose.</p>
+</main>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var HIGH=new Set('tk ml ga cf gq top icu cyou cfd sbs click rest buzz monster bond'.split(' '));
+var MID=new Set('xyz vip work site online store shop sale shopping fun life world live club'.split(' '));
+var SLD=new Set(['co.uk','org.uk','com.au','co.nz','com.br','co.jp','co.in','com.tr','com.pl','co.za','com.mx','com.cn','com.ua']);
+var SHORT=new Set('bit.ly tinyurl.com t.co goo.gl ow.ly is.gd cutt.ly rb.gy shorturl.at tiny.cc buff.ly'.split(' '));
+var PLATFORMS=['myshopify.com','wixsite.com','weebly.com','blogspot.com','web.app','pages.dev','vercel.app','netlify.app','github.io','000webhostapp.com','sites.google.com','wordpress.com'];
+var BRANDS='nike adidas puma reebok amazon apple samsung sony lego ikea zara hm dyson shein temu aliexpress ebay walmart bestbuy argos zalando otto pandora ugg northface canadagoose rayban oakley gucci prada louisvuitton rolex lululemon levis converse vans asos decathlon mediamarkt pigu varle senukai rimi maxima vinted'.split(' ');
+
+function lev(a,b){var m=a.length,n=b.length,p=[],j,i,c;for(j=0;j<=n;j++)p[j]=j;
+ for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+
+function brandHit(label){
+ var flat=label.replace(/-/g,''),parts=label.split('-'),i,b,k,v;
+ var vars=[flat,flat.replace(/rn/g,'m').replace(/vv/g,'w').replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s'),flat.replace(/0/g,'o').replace(/1/g,'i')];
+ for(i=0;i<BRANDS.length;i++) if(label===BRANDS[i]) return {b:BRANDS[i],t:'exact'};
+ for(i=0;i<BRANDS.length;i++){b=BRANDS[i];
+  if(parts.indexOf(b)>-1||(b.length>=5&&label.indexOf(b)>-1)) return {b:b,t:'contains'};
+  if(b.length>=5) for(k=0;k<vars.length;k++){v=vars[k];if(v===b||(lev(v,b)>0&&lev(v,b)<=(b.length>6?2:1))) return {b:b,t:'typo'}}}
+ return null}
+
+function split(host){
+ var p=host.split('.'),i,plat=null,rest,k;
+ for(i=0;i<PLATFORMS.length;i++) if(host.length>PLATFORMS[i].length+1&&host.slice(-(PLATFORMS[i].length+1))==='.'+PLATFORMS[i]){plat=PLATFORMS[i];break}
+ if(plat){rest=host.slice(0,-(plat.length+1)).split('.');var lab=rest.pop();return {label:lab,tld:plat,subs:rest,reg:lab+'.'+plat,plat:plat}}
+ k=(p.length>=3&&SLD.has(p.slice(-2).join('.')))?3:2;
+ if(p.length<k) return {label:host,tld:'',subs:[],reg:host};
+ return {label:p[p.length-k],tld:p.slice(-(k-1)).join('.'),subs:p.slice(0,-k),reg:p.slice(-k).join('.')}}
+
+function analyze(raw){
+ var s=raw.trim(),u,F=[],risk=0,h,d,typed;
+ if(!s||/\s/.test(s)) return {error:'Įklijuokite vieną interneto adresą, pvz., example.com arba https://example.com/shop.'};
+ typed=/^[a-z][a-z0-9+.-]*:\/\//i.test(s); if(!typed) s='https://'+s;
+ try{u=new URL(s)}catch(e){return {error:'Tai neatrodo kaip tinkamas interneto adresas. Patikrinkite, ar nėra rašybos klaidų, ir bandykite dar kartą.'}}
+ if(!/^https?:$/.test(u.protocol)) return {error:'Galima tikrinti tik http ir https nuorodas.'};
+ h=u.hostname.toLowerCase().replace(/\.$/,'');
+ var rawHost=s.replace(/^https?:\/\//i,'').split(/[\/?#]/)[0].replace(/^.*@/,'').replace(/:\d*$/,'').toLowerCase();
+ var isIP=/^\d{1,3}(\.\d{1,3}){3}$/.test(h)||h.charAt(0)==='[';
+ if(!isIP&&(h.indexOf('.')<1||!/[a-z]{2,}$/.test(h))) return {error:'Tai neatrodo kaip parduotuvės adresas. Interneto adresą sudaro pavadinimas ir galūnė, pvz., parduotuve.lt.'};
+ d=isIP?{label:h,tld:'',subs:[],reg:h}:split(h);
+ function add(k,pts,t,x){F.push({k:k,t:t,x:x});risk+=pts}
+
+ if(typed&&u.protocol==='http:') add('bad',20,'Ryšys nešifruotas','Nuoroda naudoja http, todėl viskas, ką įvesite, įskaitant kortelės duomenis, gali būti perskaityta perduodant. Tikros parduotuvės naudoja https.');
+ else add('info',0,'Naudojamas saugus ryšys (https)','Tai reiškia tik tiek, kad duomenys šifruojami. Dauguma sukčių parduotuvių jį taip pat turi, todėl tai nieko neįrodo apie sąžiningumą.');
+ if(isIP) add('bad',35,'Adresas – tiesiog IP numeris','Teisėtos parduotuvės naudoja domeno vardą, o ne skaitinį adresą.');
+ if(u.username||u.password) add('bad',35,'Nuoroda slepia tikrąją paskirtį','Tekstas prieš @ ženklą nuorodoje – klasikinis triukas, kad blogas puslapis atrodytų kaip patikimas.');
+ if(u.port&&u.port!=='80'&&u.port!=='443') add('warn',15,'Neįprastas prievado numeris','Įprastos parduotuvės veikia standartiniuose interneto prievaduose.');
+ if(/[\u0370-\u03ff\u0400-\u04ff]/.test(rawHost)) add('bad',30,'Domene sumaišytos abėcėlės','Domene yra kirilicos ar graikų raidžių, kurios gali imituoti lotyniškas, pvz., kirilicos „а“ vietoj „a“. Tai klasikinis apsimetinėjimo būdas.');
+ else if(h.indexOf('xn--')>-1) add('info',0,'Domene yra raidžių su diakritikais','Lietuviškos raidės (ą, č, ė, š, ž ir kt.) domenuose įprastos, tačiau patikrinkite, ar tai ne tik panašiai atrodančios raidės iš kitos abėcėlės.');
+ if(SHORT.has(h)) add('bad',25,'Sutrumpinta nuoroda','Nuorodų trumpikliai slepia, kur pateksite. Paprašykite pilno adreso arba išsiaiškinkite, kur ji veda, prieš ją atidarydami.');
+ if(d.plat) add('warn',12,'Veikia nemokamame svetainių kūrimo adrese','Parduotuvė neturi savo domeno (ji yra po '+d.plat+'). Tinka pomėgių projektams, bet dažna vienadienėse sukčių parduotuvėse.');
+ if(!isIP&&!d.plat){
+  if(HIGH.has(d.tld)) add('warn',20,'Rizikinga domeno galūnė (.'+d.tld+')','Ši galūnė pigi arba nemokama ir dažnai naudojama sukčių bei sukčiavimo svetainėse.');
+  else if(MID.has(d.tld)) add('warn',8,'Pigi domeno galūnė (.'+d.tld+')','Pati savaime nėra įtartina, bet dažnai naudojama trumpai gyvuojančioms parduotuvėms.');
+ }
+ if(d.subs.length>=3) add('warn',10,'Daug subdomenų','Ilgos grandinės kaip a.b.c.shop.com naudojamos tikrajam pavadinimui paslėpti ar suklaidinti.');
+ var hy=(d.label.match(/-/g)||[]).length;
+ if(hy>=3) add('warn',15,'Daug brūkšnelių pavadinime','Sukčių domenai dažnai sukrauna žodžius per brūkšnelius, pvz., best-deal-store-outlet.');
+ else if(hy===2) add('warn',8,'Keli brūkšneliai pavadinime','Žinomoms parduotuvėms retai reikia brūkšnelių domene.');
+ if((d.label.match(/\d/g)||[]).length>=3) add('warn',8,'Daug skaitmenų pavadinime','Atsitiktiniai skaičiai parduotuvės pavadinime būdingi automatiškai sugeneruotiems sukčių domenams.');
+ if(d.label.length>28) add('warn',8,'Labai ilgas domeno pavadinimas','Ilgi, raktažodžiais prikimšti pavadinimai būdingi masiškai kuriamoms netikroms parduotuvėms.');
+ var kw=[],m,re=/(sale|outlet|clearance|discount|cheap|official|closeout|liquidation|warehouse|bargain|promo|coupon|factory|wholesale|replica|\d{2}off|nuolaid|isparduot|akcij|oficial)/g;
+ while((m=re.exec(d.label))) if(kw.indexOf(m[1])<0) kw.push(m[1]);
+ d.label.split('-').forEach(function(w){if((w==='deal'||w==='deals'||w==='free')&&kw.indexOf(w)<0) kw.push(w)});
+ if(kw.length) add('warn',Math.min(25,10+5*(kw.length-1)),'Nuolaidų žodžiai domene: '+kw.join(', '),'Pavadinimai, sukurti aplink nuolaidas ir „oficialumą“, yra įprasta jauka.');
+ if(!isIP&&/(login|signin|verify|secure|account|update|confirm|wallet|billing|prisijung|patvirtin)/.test(d.label+' '+d.subs.join(' '))) add('warn',12,'Paskyros ar saugumo žodžiai adrese','Tokie žodžiai kaip „secure“ ar „verify“ domene būdingi sukčiavimo puslapiams, imituojantiems patikimas paslaugas.');
+ var bh=isIP?null:brandHit(d.label);
+ if(bh){
+  if(bh.t==='exact'){
+   if(HIGH.has(d.tld)||MID.has(d.tld)) add('bad',HIGH.has(d.tld)?25:15,'„'+bh.b+'“ neįprastoje galūnėje (.'+d.tld+')','Pavadinimas atitinka žinomą prekių ženklą, tačiau tikroji bendrovė tokios galūnės nenaudoja. Oficialios svetainės ieškokite patys.');
+   else add('info',0,'Pavadinimas atitinka prekių ženklą „'+bh.b+'“','Įsitikinkite, kad įvedėte oficialų adresą, o ne jo kopiją. Palyginkite su nuoroda prekių ženklo paskyrose socialiniuose tinkluose.');
+  } else if(bh.t==='typo') add('bad',40,'Atrodo kaip klaidingai parašytas „'+bh.b+'“','Typosquatting: beveik identiškas pavadinimas, kuriuo apsimetama žinomu prekių ženklu.');
+  else add('bad',30,'Naudoja prekių ženklo pavadinimą „'+bh.b+'“, bet tai ne jo domenas','Oficialios parduotuvės naudoja paprastą savo domeną. Papildomi žodžiai aplink prekių ženklą dažniausiai reiškia neoficialų ar netikrą pardavėją.');
+ }
+ if(risk===0) F.push({k:'ok',t:'Pačioje nuorodoje įspėjamųjų požymių nėra',x:'Struktūra, galūnė ir žodžiai atrodo įprastai. Tai nieko nesako apie parduotuvės elgesį, todėl vis tiek tikrinkite.'});
+ risk=Math.min(100,risk);
+ return {u:u,h:h,d:d,isIP:isIP,F:F,risk:risk}}
+
+function verdict(risk,unk){
+ var lvl,vt,sm;
+ if(risk>=70){lvl='bad';vt='Didelė rizika';sm='Keli stiprūs sukčiavimo požymiai. Neįvedinėkite asmeninių ar mokėjimo duomenų.'}
+ else if(risk>=45){lvl='bad';vt='Įtartina';sm='Keli įspėjamieji požymiai. Prieš ką nors pirkdami patikrinkite parduotuvę nepriklausomai.'}
+ else if(risk>=20){lvl='warn';vt='Yra įspėjamųjų požymių';sm='Tai dar neįrodo sukčiavimo, bet prieš mokėdami patikrinkite parduotuvę kitur.'}
+ else{lvl='good';vt='Akivaizdžių įspėjamųjų požymių nėra';sm='Nuoroda atrodo įprastai. Vis tiek tikrinkite parduotuvę, nes sukčių parduotuvės gali turėti tvarkingai atrodančius adresus.'}
+ if(unk&&lvl==='good') sm+=' Kai kurių kategorijų patikrinti nepavyko (pažymėta „Nežinoma“), todėl tai nėra garantija.';
+ return {lvl:lvl,vt:vt,sm:sm}}
+
+/* ---------- Papildomos patikros: domeno amžius, parduotuvės puslapiai, atsiliepimai ---------- */
+// Pagalbinė paslauga (žr. worker.js). Įrašykite jos adresą be pabaigos brūkšnio, pvz. 'https://worth-it.mano-vardas.workers.dev'.
+// Be jos naršyklė gali nustatyti tik .com, .shop, .top, .xyz ir panašių galūnių domeno amžių (.lt, .eu, .de, .lv, .ee registrai
+// viešų duomenų neteikia), o parduotuvių puslapius skaito per viešus tarpininkus, kurie dažnai užstringa ar yra blokuojami.
+// Atsiliepimų paieška (Trustpilot) veikia tik per šią paslaugą, todėl po atnaujinimo būtinai įkelkite naują worker.js.
+var API_BASE='https://quiet-violet-2b0e.gustasapanaviciusss.workers.dev';
+var PUBLIC_PROXIES=['https://api.allorigins.win/raw?url=','https://api.codetabs.com/v1/proxy?quest=']; // [] = išjungti
+var MAX_PAGES=14;      // kiek parduotuvės puslapių daugiausiai perskaityti (pradinis + pagrindinis + nuorodos + sitemap)
+var CONC=4;            // kiek puslapių skaityti vienu metu
+var CRAWL_MS=30000;    // po kiek laiko nebepradėti skaityti naujų puslapių
+var CAPS={sale:4,cat:4,prod:4,info:3,cart:1,other:2}; // kiek puslapių iš kiekvienos rūšies, kad patikra nebūtų vienų prekių kopijų rinkinys
+// Nuolaida 70–99 %. Minuso ženklas turi būti prilipęs prie skaičiaus („-70%“), kad sakinio brūkšnys („Kaina – 80% pirkėjų…“) nebūtų palaikytas nuolaida.
+var DISC=/(?:^|[^\w])[-−–][7-9]\d\s?%|\b[7-9]\d\s?%\s?(?:off|discount|nuolaid\w*|atpig\w*)|\b(?:off|discount|sale|save|nuolaid\w*|atpig\w*|sutaupyk\w*|iki)\s*:?\s*[-−–]?\s?[7-9]\d\s?%/i;
+var CDOWN=/(?:class|id)\s*=\s*["'][^"']*(?:countdown|count-down|(?:sale|deal|offer|promo)[-_ ]?timer)|\sdata-(?:countdown|count-down)/i;
+var URG=/(?:baigiasi|ends?|expires?|pasibaigs)\s+(?:per|u[zž]|in)\b/i;
+var CLOCK=/\b\d{1,2}\s?:\s?\d{2}\s?:\s?\d{2}\b/;
+var BLOCK=/just a moment|attention required|cf-browser-verification|cf-chl|access denied|captcha|enable javascript/i;
+var cur=null,ctl=[];
+
+function jget(url,sig){return fetch(url,{signal:sig,credentials:'omit'}).then(function(r){if(!r.ok) throw new Error('http');return r.json()})}
+function regDate(j){var ev=((j&&j.events)||[]).filter(function(e){return e.eventAction==='registration'})[0],t=ev&&Date.parse(ev.eventDate);
+ if(!t||isNaN(t)) throw new Error('date');return t}
+function rdapBrowser(reg,sig){var tld=reg.split('.').pop();
+ return jget('https://data.iana.org/rdap/dns.json',sig).then(function(b){
+  var sv=(b.services||[]).filter(function(x){return x[0].indexOf(tld)>-1})[0];
+  if(!sv) throw new Error('norgdap');
+  var base=sv[1].filter(function(x){return /^https:/.test(x)})[0];
+  if(!base) throw new Error('norgdap');
+  return jget(base.replace(/\/?$/,'/')+'domain/'+encodeURIComponent(reg),sig)}).then(regDate)}
+function chain(fns){return fns.reduce(function(p,f){return p.catch(f)},Promise.reject(new Error('start')))}
+function getAge(reg,sig){var f=[];
+ if(API_BASE) f.push(function(){return jget(API_BASE+'/age?domain='+encodeURIComponent(reg),sig).then(function(j){var t=Date.parse(j&&j.created);if(!t||isNaN(t)) throw new Error('date');return t})});
+ f.push(function(){return rdapBrowser(reg,sig)});
+ return chain(f)}
+
+/* --- atsiliepimai: Trustpilot (per pagalbinę paslaugą) --- */
+function getRev(reg,sig){
+ return fetch(API_BASE+'/reviews?domain='+encodeURIComponent(reg),{signal:sig,credentials:'omit'}).then(function(r){
+  if(r.status===404) throw new Error('old');
+  if(!r.ok) throw new Error('http');
+  return r.json()}).then(function(j){
+  if(j&&j.status==='ok'){var rt=num(j.rating),ct=num(j.count);if(rt!==null&&rt<=5) return {st:'ok',rating:rt,count:ct===null?null:Math.floor(ct)}}
+  if(j&&j.status==='none') return {st:'none'};
+  throw new Error('unavail')})}
+
+/* --- atsiliepimai: parduotuvės puslapyje nurodytas įvertis (JSON-LD / microdata) --- */
+function ratingNodes(n,out,d){
+ if(!n||typeof n!=='object'||d>8) return;
+ if(Array.isArray(n)){n.forEach(function(x){ratingNodes(x,out,d+1)});return}
+ var t=[].concat(n['@type']||[]).join(' '),a=n.aggregateRating,k;
+ if(a&&typeof a==='object'){
+  var rv=num(a.ratingValue),best=num(a.bestRating)||5,rc=num(a.reviewCount!=null?a.reviewCount:a.ratingCount);
+  if(rv!==null){if(best!==5) rv=rv*5/best;
+   if(rv>0&&rv<=5) out.push({rating:Math.round(rv*10)/10,count:rc===null?null:Math.floor(rc),store:/Organization|Store|LocalBusiness|WebSite|Corporation/i.test(t)&&!/Product/i.test(t)})}}
+ for(k in n) if(k!=='aggregateRating'&&n[k]&&typeof n[k]==='object') ratingNodes(n[k],out,d+1)}
+function siteRating(html){
+ var out=[],re=/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,m;
+ while((m=re.exec(html))){try{ratingNodes(JSON.parse(m[1].trim()),out,0)}catch(e){}}
+ if(!out.length){
+  var rv=html.match(/itemprop\s*=\s*["']ratingValue["'][^>]*?content\s*=\s*["']([\d.,]+)["']/i),
+      rc=html.match(/itemprop\s*=\s*["'](?:reviewCount|ratingCount)["'][^>]*?content\s*=\s*["']([\d.,]+)["']/i),
+      v=rv?num(rv[1]):null,c=rc?num(rc[1]):null;
+  if(v!==null&&v<=5) out.push({rating:v,count:c===null?null:Math.floor(c),store:false})}
+ return out.reduce(function(b,x){return betterRev(b,x)},null)}
+// Pirmenybė – visos parduotuvės (ne vienos prekės) įverčiui, tada – kuo daugiau atsiliepimų.
+function betterRev(a,b,u){if(!b) return a;if(u&&!b.u) b.u=u;if(!a) return b;
+ if(a.store!==b.store) return a.store?a:b;
+ return (b.count||0)>(a.count||0)?b:a}
+
+/* --- parduotuvės puslapių skaitymas --- */
+function pageUrls(href){var e=encodeURIComponent(href),L=[];
+ if(API_BASE) L.push(API_BASE+'/page?url='+e);
+ PUBLIC_PROXIES.forEach(function(p){L.push(p+e)});return L}
+function checkRaw(t,kind,i){
+ if(kind==='xml'){if(!/<loc[\s>]/i.test(t)) throw new Error('noxml');return {html:t,route:i}}
+ if(t.length<200||!/<(?:html|head|body|div|a)\b/i.test(t)) throw new Error('nohtml');
+ if(t.length<20000&&BLOCK.test(t)) throw new Error('blocked');
+ return {html:t.slice(0,1500000),route:i}}
+// route: kuriuo keliu (pagalbinė paslauga ar viešas tarpininkas) pavyko perskaityti pirmą puslapį – kitus skaitome tuo pačiu.
+function getRaw(href,sig,route,kind){
+ var all=pageUrls(href),idx=(route>-1&&all[route])?[route]:all.map(function(_,i){return i});
+ return chain(idx.map(function(i){return function(){
+  return fetch(all[i],{signal:sig,credentials:'omit'}).then(function(r){if(!r.ok) throw new Error('http');return r.text()}).then(function(t){return checkRaw(t,kind,i)})}}))}
+
+function stripCode(html){return html.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi,' ')}
+function pageScan(html){
+ var code=stripCode(html),txt=code.replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/\s+/g,' '),m=txt.match(DISC);
+ return {disc:!!m,snip:m?m[0].trim().slice(0,20):'',timer:CDOWN.test(code)||(URG.test(txt)&&CLOCK.test(txt)),rev:siteRating(html),code:code}}
+function pageLinks(code,base){
+ var out=[],doc,a,i,h;
+ try{doc=new DOMParser().parseFromString(code,'text/html')}catch(e){return out}
+ a=doc.querySelectorAll('a[href]');
+ for(i=0;i<a.length&&i<3000;i++){h=a[i].getAttribute('href');
+  if(!h||h.charAt(0)==='#'||/^(?:mailto|tel|javascript|data|sms|whatsapp):/i.test(h)) continue;
+  try{out.push(new URL(h,base))}catch(e){}}
+ return out}
+function locsOf(x){var r=[],re=/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\s]+?)\s*(?:\]\]>)?\s*<\/loc>/gi,m;while((m=re.exec(x))) r.push(m[1].replace(/&amp;/g,'&'));return r}
+
+var SKIP_EXT=/\.(?:jpe?g|png|gif|webp|avif|svg|ico|pdf|zip|rar|mp[34]|css|js|json|xml|txt|woff2?|ttf|docx?|xlsx?)$/i;
+var SKIP_PATH=/(?:^|\/)(?:wp-admin|wp-login\.php|wp-json|login|logout|signin|register|account|my-account|wishlist|compare|cdn-cgi|feed|prisijung\w*|paskyra|atsijung\w*)(?:\/|$)/i;
+var SKIP_QS=/(?:^|[?&])(?:add-to-cart|add_to_cart|orderby|order|sort|filter|min_price|max_price|currency|lang|variant|wishlist|compare|action|logout)=/i;
+var ID_QS=/[?&](?:p|page_id|product_id|id|post|cat|product_cat|cid|pid)=\d+/i;
+function pathOf(u){var p=u.pathname.toLowerCase();try{p=decodeURIComponent(p)}catch(e){}return p}
+function bucket(u){var p=pathOf(u);
+ if(/akcij|nuolaid|i[sš]parduot|outlet|clearance|sale|deals?(?:$|[-_\/])|offers?(?:$|[-_\/])|promo|special|black-?friday|juodasis|pasi[uū]lym|discount/.test(p)) return 'sale';
+ if(/cart|krep[sš]el|checkout|u[zž]sakym|apmok/.test(p)) return 'cart';
+ if(/atsiliep|review|apie|about|kontakt|contact|taisykl|terms|gr[aą][zž]in|return|pristat|shipping|deliver|faq|duk(?:$|[-_\/])/.test(p)) return 'info';
+ if(/kategor|categor|collection|catalog|katalog|\/c\/|shop|parduotuv|store/.test(p)) return 'cat';
+ if(/produkt|product|\/p\/|prek|\/item/.test(p)) return 'prod';
+ return 'other'}
+var RANK={sale:0,cat:1,prod:2,info:3,cart:4,other:5};
+
+// Skaito pradinį puslapį ir pagrindinį, paskui – jose rastas nuorodas (pirmiausia nuolaidų, prekių ir kategorijų puslapius),
+// o jei nuorodų trūksta (svetainė kraunasi per JavaScript) – ir sitemap.xml. Viską sudeda į agg.
+function crawl(start,agg,sig,tick){
+ return new Promise(function(resolve){
+  var s0=new URL(start),host=s0.hostname.replace(/^www\./,''),seen={},cand=[],used={},act=0,tried=0,stopped=false,smTried=false,route=-1,t0=Date.now();
+  function norm(u){return u.protocol+'//'+u.host+u.pathname.replace(/\/+$/,'')+(ID_QS.test(u.search)?u.search:'')}
+  function usable(u){
+   return /^https?:$/.test(u.protocol)&&u.hostname.replace(/^www\./,'')===host&&!SKIP_EXT.test(u.pathname)&&!SKIP_PATH.test(u.pathname)&&!SKIP_QS.test(u.search)}
+  function add(u){
+   if(!usable(u)) return;
+   var k=norm(u),kk=k.replace('//www.','//');
+   if(seen[kk]) return;
+   seen[kk]=1;
+   var b=bucket(u);cand.push({u:k,b:b,p:RANK[b]*1000+u.pathname.length})}
+  function pop(){
+   var bi=-1,i,c;
+   for(i=0;i<cand.length;i++){c=cand[i];if((used[c.b]||0)>=CAPS[c.b]) continue;if(bi<0||c.p<cand[bi].p) bi=i}
+   if(bi<0) return null;
+   c=cand.splice(bi,1)[0];used[c.b]=(used[c.b]||0)+1;return c}
+  function limit(){return route>0?4:MAX_PAGES}   // per viešus tarpininkus daug puslapių neskaitome – jie greitai užsikemša
+  function fin(){if(!stopped){stopped=true;resolve()}}
+  function launch(u){
+   act++;tried++;agg.tried=tried;
+   getRaw(u,sig,route,'html').then(function(r){
+    if(route<0) route=r.route;
+    agg.got++;
+    var p=pageScan(r.html);
+    if(p.disc) agg.disc.push({u:u,snip:p.snip});
+    if(p.timer) agg.timer.push(u);
+    agg.rev=betterRev(agg.rev,p.rev,u);
+    pageLinks(p.code,u).forEach(add)
+   }).catch(function(){agg.fail++}).then(function(){act--;tick();pump()})}
+  function sitemap(){
+   var o=s0.protocol+'//'+s0.host;
+   return getRaw(o+'/sitemap.xml',sig,route,'xml').then(function(r){
+    var L=locsOf(r.html),subs=L.filter(function(l){return /\.xml(?:$|\?)/i.test(l)});
+    if(L.length&&subs.length===L.length){   // sitemap indeksas – imame pirmus du, pirmiausia su prekėmis ar puslapiais
+     var pick=subs.filter(function(l){return /product|prek|collection|categor|kateg|page/i.test(l)}).concat(subs).filter(function(l,i,a){return a.indexOf(l)===i}).slice(0,2);
+     return Promise.all(pick.map(function(l){return getRaw(l,sig,route,'xml').then(function(x){return locsOf(x.html)},function(){return []})})).then(function(a){return [].concat.apply([],a)})}
+    return L}).then(function(L){
+    var step=Math.max(1,Math.floor(L.length/80)),i;
+    for(i=0;i<L.length;i+=step){try{add(new URL(L[i]))}catch(e){}}
+   }).catch(function(){})}
+  function pump(){
+   if(stopped) return;
+   var timeUp=Date.now()-t0>CRAWL_MS||sig.aborted;
+   while(!timeUp&&act<CONC&&tried<limit()){var c=pop();if(!c) break;launch(c.u)}
+   if(act===0){
+    if(!timeUp&&!smTried&&agg.got>0&&tried<limit()){smTried=true;sitemap().then(pump);return}
+    fin()}}
+  seen[norm(s0).replace('//www.','//')]=1;
+  var root=new URL(s0.protocol+'//'+s0.host+'/'),rk=norm(root).replace('//www.','//');
+  launch(norm(s0)||start);
+  if(!seen[rk]){seen[rk]=1;launch(norm(root))}
+ })}
+
+function num(v){v=String(v==null?'':v).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(v)?parseFloat(v):null}
+function fmtN(n){return String(n).replace('.',',')}
+function ageText(d){if(d<60) return d+' d.';if(d<730) return Math.round(d/30.4)+' mėn.';
+ var y=Math.floor(d/365.25),m=Math.round((d-y*365.25)/30.4);if(m>=12){y++;m=0}return y+' m.'+(m?' '+m+' mėn.':'')}
+
+function pgPath(u){try{var x=new URL(u),p=x.pathname+x.search;if(p==='/') return 'pagrindinis puslapis';return p.length>48?p.slice(0,48)+'…':p}catch(e){return u}}
+function pgList(a){return a.slice(0,3).map(function(x){return pgPath(x.u||x)}).join(', ')+(a.length>3?' ir dar '+(a.length-3):'')}
+
+function extras(S){
+ var E=[],pts=0,unk=0,pend=false;
+ function add(k,p,t,x){E.push({k:k,t:t,x:x});pts+=p}
+ function unknown(t,x){E.push({k:'unk',t:t,x:x});unk++}
+ function wait(t,x){E.push({k:'unk',t:t,x:x});pend=true}
+ var A=S.age,days=A.st==='ok'?Math.floor((Date.now()-A.t)/864e5):null;
+ if(A.st==='load') wait('Domeno amžius: tikrinama…','Teiraujamės viešo domenų registro (RDAP).');
+ else if(days===null||days<0) unknown('Domeno amžius: nežinoma',A.why||'Nepavyko gauti registracijos datos iš viešo registro. Pažiūrėkite ją ICANN Lookup nuorodoje žemiau.');
+ else{
+  var ago='prieš '+ageText(days),when=new Date(A.t).toISOString().slice(0,10);
+  if(days<30) add('bad',35,'Domenas užregistruotas visai neseniai ('+ago+')','Sukčių parduotuvės dažnai gyvuoja vos kelias savaites. Registracijos data: '+when+'.');
+  else if(days<90) add('bad',25,'Labai jaunas domenas ('+ago+')','Naujos parduotuvės be istorijos – didesnė rizika. Registracijos data: '+when+'.');
+  else if(days<180) add('warn',15,'Jaunas domenas ('+ago+')','Jaunesnis nei šešių mėnesių domenas – įspėjamasis ženklas. Registracijos data: '+when+'.');
+  else if(days<365) add('warn',8,'Domenas užregistruotas '+ago,'Dar neturi ilgos istorijos. Registracijos data: '+when+'.');
+  else E.push({k:'ok',t:'Domenas užregistruotas '+ago,x:'Registracijos data: '+when+'. Ilgas domeno amžius nėra saugumo garantija: domenas galėjo pakeisti šeimininką.'});
+ }
+
+ var P=S.page,nP=P.got,T=S.tp;
+
+ /* Atsiliepimai. Pirmenybė: jūsų įrašyti > Trustpilot (nepriklausomas šaltinis) > parduotuvės puslapyje nurodytas įvertis (gali būti netikras). */
+ var M=S.man,rt=num(M.rating),cnt=num(M.count),src='user',PR=P.rev,w4=false;
+ if(rt!==null&&rt>5) rt=null;
+ if(cnt!==null) cnt=Math.floor(cnt);
+ if(rt===null&&cnt===null){
+  if(T.st==='ok'){rt=T.rating;cnt=T.count;src='tp'}
+  else if(T.st==='load') w4=true;
+  else if(PR){rt=PR.rating;cnt=PR.count;src='site'}
+  else if(P.st==='load') w4=true;
+ }
+ if(w4) wait('Atsiliepimai: ieškoma…','Ieškome Trustpilot ir parduotuvės puslapių duomenyse.');
+ else if(rt===null&&cnt===null){
+  var why=[];
+  if(T.st==='none') why.push('Trustpilot profilio šiai parduotuvei nerasta.');else if(T.why) why.push(T.why);
+  if(nP>0) why.push('Perskaitytuose parduotuvės puslapiuose ('+nP+') įvertinimų duomenų nerasta.');
+  unknown('Atsiliepimai: nežinoma',(why.join(' ')||'Automatiškai atsiliepimų rasti nepavyko.')+' Atidarykite Trustpilot nuorodą žemiau ir, jei norite, įrašykite rastą įvertį į laukelius.');
+ }
+ else{
+  var site=src==='site',tag=src==='tp'?' (Trustpilot)':site?' (parduotuvės puslapyje)':'',lab=src==='tp'?'Trustpilot: ':site?'parduotuvės puslapyje: ':'',
+   sn='Tai parduotuvės pačios nurodytas įvertis, jis gali būti netikras. Patikrinkite nepriklausomame šaltinyje (pvz., Trustpilot).';
+  if(cnt===0) add('warn',12,'Atsiliepimų nėra'+tag,'Parduotuvė be jokių pirkėjų atsiliepimų – nėra kuo pasikliauti.');
+  else if(rt===null){
+   if(cnt<10) add('warn',8,'Labai mažai atsiliepimų ('+cnt+')','Per mažai, kad būtų galima spręsti apie parduotuvę.');
+   else unknown('Atsiliepimai: nežinoma','Nurodėte tik atsiliepimų skaičių, bet ne įvertį.');
+  }
+  else{
+   var cs=cnt!==null?', atsiliepimų: '+cnt:'',tt=lab+fmtN(rt)+' iš 5'+cs;
+   if(rt<2.5) add('bad',30,'Blogi pirkėjų atsiliepimai ('+tt+')','Pirkėjai parduotuvę vertina labai prastai. Perskaitykite, ko tiksliai skundžiamasi.');
+   else if(rt<3.5) add('warn',18,'Prasti pirkėjų atsiliepimai ('+tt+')','Įvertis žemesnis nei įprastai patikimų parduotuvių. Perskaitykite skundus.');
+   else if(cnt!==null&&cnt<10) add('warn',8,'Įvertis ('+lab+fmtN(rt)+' iš 5) paremtas labai mažai atsiliepimų ('+cnt+')','Mažas atsiliepimų skaičius nepatikimas – jie gali būti ir netikri.');
+   else if(cnt===null) E.push({k:'info',t:'Atsiliepimų įvertis '+lab+fmtN(rt)+' iš 5',x:site?sn+' Atsiliepimų skaičiaus puslapis nenurodo.':'Atsiliepimų skaičiaus nenurodėte, todėl patikimumas neaiškus.'});
+   else if(site) E.push({k:'info',t:'Parduotuvė pati nurodo įvertį ('+tt+')',x:sn});
+   else E.push({k:'ok',t:'Geri pirkėjų atsiliepimai ('+tt+')',x:'Taip pat patikrinkite, ar atsiliepimai atrodo tikri, o ne vienodi ir sukurti vienu metu.'});
+  }
+ }
+
+ /* Nuolaidos ir laikrodžiai: tikrinami visi perskaityti puslapiai (pradinis, pagrindinis, nuolaidų, prekių, kategorijų ir kt.). */
+ function state(found,manual){if(found) return 'code';if(manual==='yes') return 'user';if(manual==='no') return 'no';if(P.st==='ok') return 'none';if(P.st==='load') return 'load';return 'unk'}
+ var unkTxt='Nepavyko atidaryti parduotuvės puslapių (svetainė blokuoja patikrą arba pagalbinė paslauga nepasiekiama). Jei patys matote – pažymėkite žemiau.',
+  waitTxt=nP>0?'Perskaityta puslapių: '+nP+'. Tikrinama toliau.':'Skaitomi parduotuvės puslapiai.',
+  scope='Perskaityta puslapių: '+nP+' (daugiausiai tikrinama '+MAX_PAGES+'). Tai, kas įkeliama vėliau, ir neperskaityti puslapiai įrankiui nematomi.'+(nP<3?' Perskaityta labai mažai puslapių, todėl šis rezultatas mažai ką sako.':'');
+ var sd=state(P.disc.length>0,M.disc);
+ if(sd==='code') add('warn',20,'Rasta 70 % ar didesnė nuolaida','Perskaityta puslapių: '+nP+'. Tokio teksto (pvz., „'+P.disc[0].snip+'“) rasta: '+pgList(P.disc)+'. Tokios nuolaidos dažnai naudojamos kaip jauka – palyginkite kainą su kitais pardavėjais.');
+ else if(sd==='user') add('warn',20,'Nuolaida 70 % ar didesnė (nurodėte jūs)','Tokios nuolaidos dažnai naudojamos kaip jauka – palyginkite kainą su kitais pardavėjais.');
+ else if(sd==='no') E.push({k:'ok',t:'70 % ar didesnės nuolaidos nėra (nurodėte jūs)',x:'Vis tiek palyginkite kainą su kitais pardavėjais.'});
+ else if(sd==='none') E.push({k:'info',t:'70 % ar didesnių nuolaidų perskaitytuose puslapiuose nerasta',x:scope});
+ else if(sd==='load') wait('Nuolaidos (70 % ar didesnės): tikrinama…',waitTxt);
+ else unknown('Nuolaidos (70 % ar didesnės): nežinoma',unkTxt);
+ var st=state(P.timer.length>0,M.timer);
+ if(st==='code') add('warn',12,'Rastas atgalinio skaičiavimo laikrodis','Perskaityta puslapių: '+nP+'. Atgalinio skaičiavimo elementas arba užrašas „baigiasi per…“ su laikrodžiu rastas: '+pgList(P.timer)+'. Dirbtinis skubėjimas – dažna spaudimo pirkti priemonė.');
+ else if(st==='user') add('warn',12,'Yra atgalinio skaičiavimo laikrodis (nurodėte jūs)','Dirbtinis skubėjimas – dažna spaudimo pirkti priemonė. Perkraukite puslapį: jei laikrodis prasideda iš naujo, jis netikras.');
+ else if(st==='no') E.push({k:'ok',t:'Atgalinio skaičiavimo laikrodžio nėra (nurodėte jūs)',x:'Gerai, bet kitus požymius vis tiek patikrinkite.'});
+ else if(st==='none') E.push({k:'info',t:'Atgalinio skaičiavimo laikrodžio perskaitytuose puslapiuose nerasta',x:scope});
+ else if(st==='load') wait('Atgalinio skaičiavimo laikrodis: tikrinama…',waitTxt);
+ else unknown('Atgalinio skaičiavimo laikrodis: nežinoma',unkTxt);
+ return {E:E,pts:pts,unk:unk,pend:pend}}
+
+function update(){
+ if(!cur) return;
+ var X=extras(cur),risk=Math.min(100,cur.r.risk+X.pts),V=verdict(risk,X.unk>0);
+ if(X.pend&&V.lvl==='good') V={lvl:'pend',vt:'Tikrinama…',sm:'Tikriname domeno amžių, parduotuvės puslapius ir atsiliepimus. Pirmi rezultatai – žemiau.'};
+ var order={bad:0,warn:1,unk:2,info:3,ok:4},ic={bad:'✕',warn:'!',unk:'?',info:'i',ok:'✓'};
+ var items=cur.r.F.concat(X.E).sort(function(a,b){return order[a.k]-order[b.k]}).map(function(f){
+  return '<li class="k-'+f.k+'"><span class="ic" aria-hidden="true">'+ic[f.k]+'</span><div><b>'+esc(f.t)+'</b><small>'+esc(f.x)+'</small></div></li>'}).join('');
+ var pg=cur.page,prog=pg.tried?'<p class="legend">Perskaityta parduotuvės puslapių: '+pg.got+(pg.fail?' (nepavyko atidaryti: '+pg.fail+')':'')+(pg.st==='load'?'. Tikrinama toliau…':'')+'</p>':'';
+ var vd=$('#vd');
+ vd.className='card lv-'+V.lvl;
+ vd.innerHTML='<div class="verdict"><h2>'+esc(V.vt)+'</h2><span class="score">Rizikos įvertis '+risk+' iš 100'+(X.pend?' (tikrinama…)':'')+'</span></div>'+
+  '<div class="meter" role="img" aria-label="Rizikos įvertis '+risk+' iš 100"><i style="width:'+Math.max(risk,3)+'%"></i></div><p class="sum">'+esc(V.sm)+'</p>'+prog;
+ $('#fl').innerHTML=items}
+
+function render(r){
+ if(r.error){$('#out').innerHTML='<div class="err" role="alert">'+esc(r.error)+'</div>';return}
+ var d=r.d,u=r.u,H=encodeURIComponent(d.reg),seg='';
+ seg+='<span class="p">'+esc(u.protocol+'//')+'</span>';
+ if(r.isIP) seg+='<span class="n">'+esc(r.h)+'</span>';
+ else{
+  if(d.subs.length) seg+='<span class="s">'+esc(d.subs.join('.'))+'</span><span class="x">.</span>';
+  seg+='<span class="n">'+esc(d.label)+'</span><span class="x">.</span><span class="t">'+esc(d.tld)+'</span>';
+ }
+ var tail=(u.port?':'+u.port:'')+(u.pathname!=='/'?u.pathname:'');
+ if(tail) seg+='<span class="x">'+esc(tail.length>60?tail.slice(0,60)+'…':tail)+'</span>';
+ var links='';
+ if(!r.isIP) links='<div class="card"><h3>Patvirtinkite nepriklausomuose šaltiniuose</h3><div class="links">'+[
+  ['ICANN Lookup','Pažiūrėkite, kada užregistruotas domenas. Jaunesnis nei šešių mėnesių – įspėjamasis ženklas.','https://lookup.icann.org/en/lookup?name='+H],
+  ['ScamAdviser','Automatinis pasitikėjimo įvertis ir pranešimai.','https://www.scamadviser.com/check-website/'+H],
+  ['Google Safe Browsing','Ar svetainė pažymėta kaip nesaugi?','https://transparencyreport.google.com/safe-browsing/search?url='+H],
+  ['VirusTotal','Daug saugumo variklių vienoje patikroje.','https://www.virustotal.com/gui/domain/'+H],
+  ['Trustpilot','Skaitykite, ką pasakoja tikri pirkėjai.','https://www.trustpilot.com/review/'+H],
+  ['Google paieška','Ieškokite atsiliepimų ir skundų ne parduotuvės svetainėje.','https://www.google.com/search?q='+encodeURIComponent('"'+d.reg+'" atsiliepimai sukčiai')],
+  ['Wayback Machine','Pažiūrėkite, ar svetainė turi istoriją.','https://web.archive.org/web/*/'+H]
+ ].map(function(l){return '<a href="'+l[2]+'" target="_blank" rel="noopener noreferrer"><b>'+l[0]+'</b><small>'+l[1]+'</small></a>'}).join('')+'</div></div>';
+ var man='<div class="card" id="man"><h3>Žinote daugiau? Papildykite patys</h3><p class="sum">Neprivaloma. Jei patys peržiūrėjote atsiliepimus ar parduotuvės puslapį, įrašykite – įvertis atsinaujins.</p><div class="man">'+
+  '<label class="fld">Atsiliepimų įvertis (0–5)<input type="text" id="m-rt" inputmode="decimal" autocomplete="off" placeholder="pvz., 4,2"></label>'+
+  '<label class="fld">Atsiliepimų skaičius<input type="text" id="m-ct" inputmode="numeric" autocomplete="off" placeholder="pvz., 120"></label>'+
+  '<label class="fld">Nuolaida 70 % ar didesnė<select id="m-di"><option value="">Nežinoma</option><option value="yes">Taip, yra</option><option value="no">Ne, nėra</option></select></label>'+
+  '<label class="fld">Atgalinio skaičiavimo laikrodis<select id="m-ti"><option value="">Nežinoma</option><option value="yes">Taip, yra</option><option value="no">Ne, nėra</option></select></label>'+
+  '</div></div>';
+ $('#out').innerHTML=
+  '<div class="card"><div class="anat" aria-label="Nuoroda, suskaidyta dalimis">'+seg+'</div>'+
+  '<p class="legend">Pagrindinis pavadinimas pabrauktas žalsvai mėlynai, galūnė – mėlynai'+(d.subs.length?', subdomenai – gintaro spalva':'')+'. Sukčiai tikisi, kad perskaitysite ne tą dalį.</p></div>'+
+  '<div class="card" id="vd"></div>'+
+  '<div class="card"><h3>Ką radome</h3><ul class="f" id="fl"></ul></div>'+man+links+
+  '<div class="card"><h3>Ko šis įrankis negali pasakyti</h3><ol class="tips">'+
+  '<li>Ieškokite tikro įmonės pavadinimo, adreso ir telefono numerio, tada patikrinkite juos atskirai. Lietuvos įmonę galima rasti Registrų centro juridinių asmenų registre.</li>'+
+  '<li>Ieškokite parduotuvės pavadinimo su žodžiais „sukčiai“ ar „atsiliepimai“ ir skaitykite šaltinius ne parduotuvės svetainėje.</li>'+
+  '<li>Saugokitės kainų, kurios gerokai mažesnės nei pas kitus pardavėjus, atgalinio skaičiavimo laikrodžių ir 70 % ar didesnių nuolaidų.</li>'+
+  '<li>Niekada nemokėkite banko pavedimu, kriptovaliuta ar dovanų kortelėmis. Kortelė ir PayPal suteikia ginčo teises.</li></ol></div>';
+ update()}
+
+function run(){
+ ctl.forEach(function(c){c.abort()});ctl=[];
+ var r=analyze($('#u').value);
+ if(r.error){cur=null;render(r);return}
+ var pageOn=!!(API_BASE||PUBLIC_PROXIES.length);
+ var my=cur={r:r,man:{rating:'',count:'',disc:'',timer:''},age:{st:'load'},tp:{st:'load'},
+  page:{st:pageOn?'load':'unk',tried:0,got:0,fail:0,disc:[],timer:[],rev:null}};
+ if(r.isIP) my.age={st:'unk',why:'Adresas yra IP numeris, todėl domeno registracijos datos nėra.'};
+ else if(r.d.plat) my.age={st:'unk',why:'Parduotuvė veikia po platformos adresu ('+r.d.plat+'), todėl domeno amžius nepasako, kiek laiko veikia pati parduotuvė.'};
+ if(r.isIP) my.tp={st:'unk',why:'Adresas yra IP numeris, todėl Trustpilot profilio pagal domeną ieškoti negalima.'};
+ else if(r.d.plat) my.tp={st:'unk',why:'Parduotuvė veikia po platformos adresu ('+r.d.plat+'), todėl Trustpilot profilio pagal domeną neieškome.'};
+ else if(!API_BASE) my.tp={st:'unk',why:'Atsiliepimų paieškai reikalinga pagalbinė paslauga (worker.js).'};
+ render(r);
+ function start(ms){var c=new AbortController();ctl.push(c);setTimeout(function(){c.abort()},ms);return c.signal}
+ function done(){if(cur===my) update()}
+ if(my.age.st==='load') getAge(r.d.reg,start(10000)).then(function(t){my.age={st:'ok',t:t}},function(e){
+  var tld=r.d.reg.split('.').pop();
+  my.age={st:'unk',why:(e&&e.message==='norgdap')?'Galūnės .'+tld+' registras viešų duomenų neteikia, todėl domeno amžiaus automatiškai nustatyti negalime. Pabandykite ICANN Lookup nuorodą žemiau arba registro svetainę.':undefined}}).then(done);
+ if(my.tp.st==='load') getRev(r.d.reg,start(12000)).then(function(x){my.tp=x},function(e){
+  my.tp=(e&&e.message==='old')?{st:'unk',why:'Pagalbinė paslauga dar neatnaujinta: įkelkite naują worker.js versiją, kad veiktų atsiliepimų paieška.'}:{st:'unk',why:'Trustpilot šiuo metu nepasiekiamas arba blokuoja patikrą.'}}).then(done);
+ if(pageOn) crawl(r.u.href,my.page,start(CRAWL_MS+15000),done).then(function(){},function(){}).then(function(){my.page.st=my.page.got>0?'ok':'unk'}).then(done)}
+$('#go').addEventListener('click',run);
+$('#u').addEventListener('keydown',function(e){if(e.key==='Enter') run()});
+document.querySelectorAll('[data-ex]').forEach(function(b){b.addEventListener('click',function(){$('#u').value=b.getAttribute('data-ex');run()})});
+['input','change'].forEach(function(ev){$('#out').addEventListener(ev,function(e){
+ if(!cur||!e.target.closest||!e.target.closest('#man')) return;
+ cur.man={rating:$('#m-rt').value,count:$('#m-ct').value,disc:$('#m-di').value,timer:$('#m-ti').value};update()})});
+})();
+</script>
+</body>
+</html>
