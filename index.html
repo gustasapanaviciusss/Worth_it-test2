@@ -442,8 +442,16 @@ function render(r){
  }
  var tail=(u.port?':'+u.port:'')+(u.pathname!=='/'?u.pathname:'');
  if(tail) seg+='<span class="x">'+esc(tail.length>60?tail.slice(0,60)+'…':tail)+'</span>';
-
- .map(function(l){return '<a href="'+l[2]+'" target="_blank" rel="noopener noreferrer"><b>'+l[0]+'</b><small>'+l[1]+'</small></a>'}).join('')+'</div></div>';
+ var links='';
+ if(!r.isIP) links='<div class="card"><h3>Patvirtinkite nepriklausomuose šaltiniuose</h3><div class="links">'+[
+  ['ICANN Lookup','Pažiūrėkite, kada užregistruotas domenas. Jaunesnis nei šešių mėnesių – įspėjamasis ženklas.','https://lookup.icann.org/en/lookup?name='+H],
+  ['ScamAdviser','Automatinis pasitikėjimo įvertis ir pranešimai.','https://www.scamadviser.com/check-website/'+H],
+  ['Google Safe Browsing','Ar svetainė pažymėta kaip nesaugi?','https://transparencyreport.google.com/safe-browsing/search?url='+H],
+  ['VirusTotal','Daug saugumo variklių vienoje patikroje.','https://www.virustotal.com/gui/domain/'+H],
+  ['Trustpilot','Skaitykite, ką pasakoja tikri pirkėjai.','https://www.trustpilot.com/review/'+H],
+  ['Google paieška','Ieškokite atsiliepimų ir skundų ne parduotuvės svetainėje.','https://www.google.com/search?q='+encodeURIComponent('"'+d.reg+'" atsiliepimai sukčiai')],
+  ['Wayback Machine','Pažiūrėkite, ar svetainė turi istoriją.','https://web.archive.org/web/*/'+H]
+ ].map(function(l){return '<a href="'+l[2]+'" target="_blank" rel="noopener noreferrer"><b>'+l[0]+'</b><small>'+l[1]+'</small></a>'}).join('')+'</div></div>';
  var man='<div class="card" id="man"><h3>Žinote daugiau? Papildykite patys</h3><p class="sum">Neprivaloma. Jei patys peržiūrėjote atsiliepimus ar parduotuvės puslapį, įrašykite – įvertis atsinaujins.</p><div class="man">'+
   '<label class="fld">Atsiliepimų įvertis (0–5)<input type="text" id="m-rt" inputmode="decimal" autocomplete="off" placeholder="pvz., 4,2"></label>'+
   '<label class="fld">Atsiliepimų skaičius<input type="text" id="m-ct" inputmode="numeric" autocomplete="off" placeholder="pvz., 120"></label>'+
