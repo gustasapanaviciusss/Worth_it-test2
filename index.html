@@ -442,7 +442,20 @@ function render(r){
  }
  var tail=(u.port?':'+u.port:'')+(u.pathname!=='/'?u.pathname:'');
  if(tail) seg+='<span class="x">'+esc(tail.length>60?tail.slice(0,60)+'…':tail)+'</span>';
- var links='';
+
+ .map(function(l){return '<a href="'+l[2]+'" target="_blank" rel="noopener noreferrer"><b>'+l[0]+'</b><small>'+l[1]+'</small></a>'}).join('')+'</div></div>';
+ var man='<div class="card" id="man"><h3>Žinote daugiau? Papildykite patys</h3><p class="sum">Neprivaloma. Jei patys peržiūrėjote atsiliepimus ar parduotuvės puslapį, įrašykite – įvertis atsinaujins.</p><div class="man">'+
+  '<label class="fld">Atsiliepimų įvertis (0–5)<input type="text" id="m-rt" inputmode="decimal" autocomplete="off" placeholder="pvz., 4,2"></label>'+
+  '<label class="fld">Atsiliepimų skaičius<input type="text" id="m-ct" inputmode="numeric" autocomplete="off" placeholder="pvz., 120"></label>'+
+  '<label class="fld">Nuolaida 70 % ar didesnė<select id="m-di"><option value="">Nežinoma</option><option value="yes">Taip, yra</option><option value="no">Ne, nėra</option></select></label>'+
+  '<label class="fld">Atgalinio skaičiavimo laikrodis<select id="m-ti"><option value="">Nežinoma</option><option value="yes">Taip, yra</option><option value="no">Ne, nėra</option></select></label>'+
+  '</div></div>';
+ $('#out').innerHTML=
+  '<div class="card"><div class="anat" aria-label="Nuoroda, suskaidyta dalimis">'+seg+'</div>'+
+  '<p class="legend">Pagrindinis pavadinimas pabrauktas gintaro spalva, galūnė – mėlynai'+(d.subs.length?', subdomenai – gintaro spalva':'')+'. Sukčiai tikisi, kad perskaitysite ne tą dalį.</p></div>'+
+  '<div class="card" id="vd"></div>'+
+  '<div class="card"><h3>Ką radome</h3><ul class="f" id="fl"></ul></div>'+man+links+
+  '<div class="card"><h3>Ko šis įrankis negali pasakyti</h3><ol class="tips">'+
   '<li>Ieškokite tikro įmonės pavadinimo, adreso ir telefono numerio, tada patikrinkite juos atskirai. Lietuvos įmonę galima rasti Registrų centro juridinių asmenų registre.</li>'+
   '<li>Ieškokite parduotuvės pavadinimo su žodžiais „sukčiai“ ar „atsiliepimai“ ir skaitykite šaltinius ne parduotuvės svetainėje.</li>'+
   '<li>Saugokitės kainų, kurios gerokai mažesnės nei pas kitus pardavėjus, atgalinio skaičiavimo laikrodžių ir 70 % ar didesnių nuolaidų.</li>'+
@@ -480,3 +493,4 @@ document.querySelectorAll('[data-ex]').forEach(function(b){b.addEventListener('c
 </script>
 </body>
 </html>
+
